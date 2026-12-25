@@ -31,6 +31,18 @@ Contains the FT contract for ALPHA packs.
 
 NFT contract for the opened cards.
 
+## Building the contracts
+
+The contracts need Rust 1.95 or newer and [cargo-near](https://github.com/near/cargo-near). `cargo build` alone does not produce a deployable contract.
+
+```
+rustup target add wasm32-unknown-unknown
+cargo install cargo-near --locked
+cd contracts-alpha && ./build.sh
+```
+
+The result is in `target/near/`. Run the unit tests with `cargo test`.
+
 ## bos-frontend
 
 React frontend for purchasing and opening packs.

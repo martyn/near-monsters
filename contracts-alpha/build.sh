@@ -1,3 +1,3 @@
 #!/bin/bash
 
-RUSTFLAGS='-C link-arg=-s' cargo build --target wasm32-unknown-unknown --release
+cargo near build non-reproducible-wasm --no-abi

@@ -5,6 +5,9 @@ edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+# Keeps cargo from reading the Cargo.toml in the parent folder, which has no targets
+[workspace]
+
 [lib]
 crate-type = ["cdylib"]
 
@@ -19,10 +22,12 @@ overflow-checks = true
 
 
 [dependencies]
-near-contract-standards = { git = "https://github.com/near/near-sdk-rs.git", branch = "master", package = "near-contract-standards" }
-near-sdk = { git = "https://github.com/near/near-sdk-rs.git", branch = "master", package = "near-sdk" }
-near-sdk-macros = { git = "https://github.com/near/near-sdk-rs.git", branch = "master", package = "near-sdk-macros" }
+near-contract-standards = "5.32.1"
+near-sdk = "5.32.1"
 serde = { version = "1.0.188", features = ["derive"] }
+
+[dev-dependencies]
+near-sdk = { version = "5.32.1", features = ["unit-testing"] }
 
 [features]
 use_prod_chain = []

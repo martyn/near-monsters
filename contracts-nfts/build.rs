@@ -10,11 +10,8 @@ fn main() {
     let dest_path = Path::new(&out_dir).join("generated_data.rs");
     let mut f = File::create(&dest_path).unwrap();
 
-    writeln!(f, "use near_sdk::serde::Deserialize;").unwrap();
-    writeln!(f, "use near_sdk::serde::Serialize;").unwrap();
-    writeln!(f, "#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]").unwrap();
-    writeln!(f, "#[cfg_attr(feature = \"abi\", derive(schemars::JsonSchema))]").unwrap();
-    writeln!(f, "#[serde(crate = \"near_sdk::serde\")]").unwrap();
+    writeln!(f, "#[near(serializers = [json])]").unwrap();
+    writeln!(f, "#[derive(Debug, Clone, PartialEq, Eq)]").unwrap();
 
     let mut rdr = csv::Reader::from_path("cards.csv").unwrap();
 
