@@ -5,6 +5,9 @@ edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+# Keeps cargo from reading the Cargo.toml in the parent folder, which has no targets
+[workspace]
+
 [lib]
 crate-type = ["cdylib"]
 
