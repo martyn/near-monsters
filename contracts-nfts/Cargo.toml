@@ -19,14 +19,16 @@ overflow-checks = true
 
 
 [dependencies]
-near-contract-standards = { git = "https://github.com/near/near-sdk-rs.git", branch = "master", package = "near-contract-standards" }
-near-sdk = { git = "https://github.com/near/near-sdk-rs.git", branch = "master", package = "near-sdk" }
-near-sdk-macros = { git = "https://github.com/near/near-sdk-rs.git", branch = "master", package = "near-sdk-macros" }
+near-contract-standards = "5.32.1"
+near-sdk = "5.32.1"
 serde = { version = "1.0.188", features = ["derive"] }
 csv = "1.1"
 
 [build-dependencies]
 csv = "1.1"
+
+[dev-dependencies]
+near-sdk = { version = "5.32.1", features = ["unit-testing"] }
 
 [features]
 use_prod_chain = []

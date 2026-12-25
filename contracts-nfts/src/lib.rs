@@ -8,10 +8,10 @@ use near_contract_standards::non_fungible_token::{Token, TokenId};
 use near_contract_standards::non_fungible_token::approval::NonFungibleTokenApproval;
 use near_contract_standards::non_fungible_token::core::{NonFungibleTokenCore, NonFungibleTokenResolver};
 use near_contract_standards::non_fungible_token::enumeration::NonFungibleTokenEnumeration;
-use near_sdk::borsh::{self, BorshDeserialize, BorshSerialize};
+use near_sdk::borsh::BorshSerialize;
 use near_sdk::collections::LazyOption;
 use near_sdk::{
-    env, log, near_bindgen, require, AccountId, BorshStorageKey, PanicOnDefault, Promise, PromiseOrValue, ONE_NEAR
+    env, log, near, require, AccountId, BorshStorageKey, PanicOnDefault, Promise, PromiseOrValue
 };
 use near_sdk::json_types::U128;
 use near_sdk::env::random_seed;
@@ -72,8 +72,8 @@ pub fn get_nft_card_map<'a>() -> HashMap<String, NFTCardTemplate<'a>> {
     nft_card_map
 }
 
-#[near_bindgen]
-#[derive(BorshDeserialize, BorshSerialize, PanicOnDefault)]
+#[near(contract_state)]
+#[derive(PanicOnDefault)]
 pub struct Contract {
     tokens: NonFungibleToken,
     metadata: LazyOption<NFTContractMetadata>,
@@ -83,6 +83,7 @@ pub struct Contract {
 const DATA_IMAGE_SVG_NEAR_ICON: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 288 288'%3E%3Cg id='l' data-name='l'%3E%3Cpath d='M187.58,79.81l-30.1,44.69a3.2,3.2,0,0,0,4.75,4.2L191.86,103a1.2,1.2,0,0,1,2,.91v80.46a1.2,1.2,0,0,1-2.12.77L102.18,77.93A15.35,15.35,0,0,0,90.47,72.5H87.34A15.34,15.34,0,0,0,72,87.84V201.16A15.34,15.34,0,0,0,87.34,216.5h0a15.35,15.35,0,0,0,13.08-7.31l30.1-44.69a3.2,3.2,0,0,0-4.75-4.2L96.14,186a1.2,1.2,0,0,1-2-.91V104.61a1.2,1.2,0,0,1,2.12-.77l89.55,107.23a15.35,15.35,0,0,0,11.71,5.43h3.13A15.34,15.34,0,0,0,216,201.16V87.84A15.34,15.34,0,0,0,200.66,72.5h0A15.35,15.35,0,0,0,187.58,79.81Z' fill='%23AABBCD'/%3E%3Ccircle cx='144' cy='144' r='15' fill='%23000'/%3E%3Ccircle cx='180' cy='108' r='7' fill='%23000'/%3E%3Ccircle cx='108' cy='108' r='7' fill='%23000'/%3E%3Cpath d='M120,168c15,10 48,10 65,0' fill='none' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M130,175l-10,30' fill='none' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M160,175l10,30' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E";
 
 #[derive(BorshSerialize, BorshStorageKey)]
+#[borsh(crate = "near_sdk::borsh")]
 enum StorageKey {
     NonFungibleToken,
     Metadata,
@@ -97,7 +98,7 @@ const MONSTERS_ALPHA_CONTRACT: &str = "monsters-alpha.near";
 #[cfg(not(feature = "use_prod_chain"))]
 const MONSTERS_ALPHA_CONTRACT: &str = "dev-1693882284306-75813657022630";
 
-#[near_bindgen]
+#[near]
 impl Contract {
     #[init]
     pub fn new_default_meta(owner_id: AccountId) -> Self {
@@ -134,7 +135,7 @@ impl Contract {
 
     #[payable]
     pub fn mint_random(&mut self, amount: U128, token_owner_id: AccountId) -> Vec<Token> {
-        assert_eq!(env::predecessor_account_id(), AccountId::new_unchecked(MONSTERS_ALPHA_CONTRACT.into()), "Unauthorized");
+        assert_eq!(env::predecessor_account_id(), MONSTERS_ALPHA_CONTRACT.parse::<AccountId>().unwrap(), "Unauthorized");
         (0..amount.into()).map(|index| {
             let i = index as usize;
             let roll = random_seed()[i*2] as usize;
@@ -231,7 +232,7 @@ impl Contract {
 
 }
 
-#[near_bindgen]
+#[near]
 impl NonFungibleTokenCore for Contract {
     #[payable]
     fn nft_transfer(&mut self, receiver_id: AccountId, token_id: TokenId, approval_id: Option<u64>, memo: Option<String>) {
@@ -253,7 +254,7 @@ impl NonFungibleTokenCore for Contract {
     }
 }
 
-#[near_bindgen]
+#[near]
 impl NonFungibleTokenResolver for Contract {
     #[private]
     fn nft_resolve_transfer(&mut self, previous_owner_id: AccountId, receiver_id: AccountId, token_id: TokenId, approved_account_ids: Option<HashMap<AccountId, u64>>) -> bool {
@@ -261,7 +262,7 @@ impl NonFungibleTokenResolver for Contract {
     }
 }
 
-#[near_bindgen]
+#[near]
 impl NonFungibleTokenApproval for Contract {
     #[payable]
     fn nft_approve(&mut self, token_id: TokenId, account_id: AccountId, msg: Option<String>) -> Option<Promise> {
@@ -284,7 +285,7 @@ impl NonFungibleTokenApproval for Contract {
     }
 }
 
-#[near_bindgen]
+#[near]
 impl NonFungibleTokenEnumeration for Contract {
     fn nft_total_supply(&self) -> U128 {
         self.tokens.nft_total_supply()
@@ -315,7 +316,7 @@ impl NonFungibleTokenEnumeration for Contract {
 
 }
 
-#[near_bindgen]
+#[near]
 impl NonFungibleTokenMetadataProvider for Contract {
     fn nft_metadata(&self) -> NFTContractMetadata {
         self.metadata.get().unwrap()
@@ -325,7 +326,7 @@ impl NonFungibleTokenMetadataProvider for Contract {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use near_sdk::test_utils::{accounts, VMContextBuilder};
-    use near_sdk::testing_env;
+    use near_sdk::{testing_env, NearToken};
 
     use super::*;
 
@@ -357,7 +358,7 @@ mod tests {
 
     #[test]
     fn test_mint_random() {
-        let account = AccountId::new_unchecked(MONSTERS_ALPHA_CONTRACT.into());
+        let account: AccountId = MONSTERS_ALPHA_CONTRACT.parse().unwrap();
         let mut context = get_context(account.clone());
         testing_env!(context.build());
         let mut contract = Contract::new_default_meta(account.clone().into());
@@ -366,7 +367,7 @@ mod tests {
             .storage_usage(env::storage_usage())
             .account_balance(env::account_balance())
             .is_view(false)
-            .attached_deposit(ONE_NEAR)
+            .attached_deposit(NearToken::from_near(1))
             .build());
 
         let card = contract.mint_random(1.into(), account.clone());
@@ -383,7 +384,7 @@ mod tests {
 
     #[test]
     fn test_nft_tokens_enriched() {
-        let account = AccountId::new_unchecked(MONSTERS_ALPHA_CONTRACT.into());
+        let account: AccountId = MONSTERS_ALPHA_CONTRACT.parse().unwrap();
         let mut context = get_context(account.clone());
         testing_env!(context.build());
         let mut contract = Contract::new_default_meta(account.clone().into());
@@ -392,7 +393,7 @@ mod tests {
             .storage_usage(env::storage_usage())
             .account_balance(env::account_balance())
             .is_view(false)
-            .attached_deposit(ONE_NEAR)
+            .attached_deposit(NearToken::from_near(1))
             .build());
 
         contract.mint_random(1.into(), account.clone());
@@ -420,7 +421,7 @@ mod tests {
             .storage_usage(env::storage_usage())
             .account_balance(env::account_balance())
             .is_view(true)
-            .attached_deposit(0)
+            .attached_deposit(NearToken::from_yoctonear(0))
             .build());
         println!("{:?}", contract.full_set_listing());
         assert!(contract.full_set_listing().len() > 0);
